@@ -1,15 +1,28 @@
 package IMS;
-/**
- @authorKelly Wilburn
-  * Course: CEN 3024 - Software Development 1
-  * @since November 16, 2026
- * Class: IMS.ProductValidator
- * Provides reusable checks and validated values for inventory fields. IMS.Product and IMS.GUI use this class to enforce consistent identifier, text, quantity, and price requirements before database operations.
- */
-
 import java.math.BigDecimal;
 
+/**
+ * Validates product information against inventory requirements.
+ *
+ * <p>Checks identifiers, required text, categories, suppliers, quantities,
+ * and monetary prices. Supplies validated values to {@link Product} and
+ * {@link GUI}, using {@link java.math.BigDecimal} for prices.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: ProductValidator</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see Product
+ * @see GUI
+ */
 public class ProductValidator {
+
+    /**
+     * Constructs a validator for checking inventory product fields.
+     */
+    public ProductValidator() {
+    }
 
     /**
      * Checks whether the identifier contains exactly seven digits.

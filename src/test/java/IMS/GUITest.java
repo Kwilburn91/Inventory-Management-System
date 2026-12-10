@@ -1,16 +1,4 @@
 package IMS;
-/**
- * @author Kelly Wilburn
- * CEN 3024 - Software Development 1
- * @since November 16, 2026
- * * Tests the initial state of the {@link GUI} Swing interface for the
- *  * Inventory Management System. Uses JUnit 5 to verify window properties,
- *  * input components, table configuration, and database-dependent controls.
- *  * The suite constructs the window on Swing's event-dispatch thread and
- *  * uses reflection to inspect otherwise private GUI components; it requires
- *  * a graphical environment and disposes of the window after each test.
- */
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,11 +17,39 @@ import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
-
+/**
+ * Tests the initial state of the Inventory Management System graphical interface.
+ *
+ * <p>Uses JUnit 5, Swing utilities, and reflection to inspect {@link GUI}
+ * window properties, input components, table configuration, and
+ * database-dependent controls. Requires a graphical environment and
+ * disposes of the test window after each test.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: GUITest</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see GUI
+ * @see java.lang.reflect.Field
+ * @see java.awt.event.AWTEventListener
+ */
 class GUITest {
 
+    /**
+     * The GUI instance created for each graphical interface test.
+     */
     private GUI gui;
+    /**
+     * The AWT event listener that closes startup dialogs during tests.
+     */
     private AWTEventListener dialogCloser;
+
+    /**
+     * Constructs a GUI test instance. The test window is created by {@link #setUp()}.
+     */
+    GUITest() {
+    }
 
     /**
      * Prepares a fresh GUI for each test by checking for a display, installing
@@ -88,6 +104,7 @@ class GUITest {
      * @param type the expected runtime type of the field's value
      * @param <T> the component or value type to return
      * @return the field's value cast to the expected type
+     * @throws Exception if reflective field lookup or access fails
      * @throws NoSuchFieldException if {@code GUI} has no field with that name
      * @throws IllegalAccessException if the field value cannot be read
      * @throws SecurityException if access to the field is denied
@@ -154,9 +171,9 @@ class GUITest {
                 () -> assertEquals(0, table.getRowCount()),
                 () -> assertEquals(6, table.getColumnCount()),
 
-                () -> assertEquals("IMS.Product ID", table.getColumnName(0)),
+                () -> assertEquals("Product ID", table.getColumnName(0)),
 
-                () -> assertEquals("IMS.Product Name", table.getColumnName(1)),
+                () -> assertEquals("Product Name", table.getColumnName(1)),
 
                 () -> assertEquals("Category", table.getColumnName(2)),
                 () -> assertEquals("Supplier", table.getColumnName(3)),

@@ -1,26 +1,52 @@
 package IMS;
-/**
- @authorKelly Wilburn
-  * Course: CEN 3024 - Software Development 1
-  * @since November 16, 2026
- * Class: IMS.Product
- * Represents a single inventory record containing its identifier, name, category, supplier, quantity, and unit price. Uses IMS.ProductValidator to enforce field requirements before storing values; IMS.DatabaseManager persists and retrieves IMS.Product objects.
- */
-
 import java.math.BigDecimal;
 
+/**
+ * Represents an individual inventory product and its associated information.
+ *
+ * <p>Stores the identifier, name, category, supplier, quantity, and unit price.
+ * Uses {@link ProductValidator} to validate fields before storing them.
+ * {@link DatabaseManager} persists and retrieves product records, and
+ * {@link java.math.BigDecimal} represents monetary values.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: Product</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see ProductValidator
+ * @see DatabaseManager
+ */
 public class Product {
 
+    /**
+     * The validated seven-digit identifier of the product.
+     */
     private String productId;
 
+    /**
+     * The validated name of the inventory product.
+     */
     private String productName;
 
+    /**
+     * The validated product category, containing at least one letter.
+     */
     private String category;
 
+    /**
+     * The validated supplier name, containing at least one letter.
+     */
     private String supplier;
 
+    /**
+     * The nonnegative number of units in stock.
+     */
     private int unitQuantity;
 
+    /**
+     * The nonnegative monetary price per unit.
+     */
     private BigDecimal unitPrice;
 
     /**

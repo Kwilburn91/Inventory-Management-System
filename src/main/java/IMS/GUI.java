@@ -1,12 +1,4 @@
 package IMS;
-/**
- @authorKelly Wilburn
-  * Course: CEN 3024 - Software Development 1
-  * @since November 16, 2026
- * Class: IMS.GUI
- * Swing application window for the Inventory Management System. Provides database selection, inventory display, product editing, searching, deletion, and valuation. Uses IMS.DatabaseManager for SQLite persistence and IMS.ProductValidator for input validation.
- */
-
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
@@ -41,45 +33,119 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.ArrayList;
-
+/**
+ * Provides the graphical user interface for the Inventory Management System.
+ *
+ * <p>Extends {@link javax.swing.JFrame} and uses Swing and AWT components to
+ * provide database selection, product entry, searching, updating, removal,
+ * and total inventory valuation. Uses {@link DatabaseManager} for SQLite
+ * persistence, {@link ProductValidator} for validation, and {@link Product}
+ * for inventory records.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: GUI</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see DatabaseManager
+ * @see ProductValidator
+ * @see javax.swing.table.DefaultTableModel
+ */
 public class GUI extends JFrame {
 
+    /**
+     * The serialization version identifier for the GUI window.
+     */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * The database manager used to connect to the database and perform inventory operations.
+     */
     private final DatabaseManager databaseManager;
 
+    /**
+     * The validator used to check product form input.
+     */
     private final ProductValidator validator;
 
+    /**
+     * The text field for the seven-digit product identifier.
+     */
     private JTextField productIdField;
 
+    /**
+     * The text field for the product name.
+     */
     private JTextField productNameField;
 
+    /**
+     * The text field for the product category.
+     */
     private JTextField categoryField;
 
+    /**
+     * The text field for the supplier name.
+     */
     private JTextField supplierField;
 
+    /**
+     * The text field for the number of units in stock.
+     */
     private JTextField quantityField;
 
+    /**
+     * The text field for the monetary unit price.
+     */
     private JTextField priceField;
 
+    /**
+     * The text field containing the selected SQLite database file path.
+     */
     private JTextField databasePathField;
 
+    /**
+     * The selectable table used to display inventory records.
+     */
     private JTable productTable;
 
+    /**
+     * The noneditable table model containing displayed product values.
+     */
     private DefaultTableModel tableModel;
 
+    /**
+     * The label displaying the number of valid and rejected records.
+     */
     private JLabel countLabel;
 
+    /**
+     * The label displaying operation results and user instructions.
+     */
     private JLabel statusLabel;
 
+    /**
+     * The button that inserts a new product into the database.
+     */
     private JButton addButton;
 
+    /**
+     * The button that updates an existing product record.
+     */
     private JButton updateButton;
 
+    /**
+     * The button that searches for a product by its identifier.
+     */
     private JButton searchButton;
 
+    /**
+     * The button that removes selected or identified products.
+     */
     private JButton removeButton;
 
+    /**
+     * The button that calculates and displays the total inventory value.
+     */
     private JButton valueButton;
 
     /**
@@ -111,6 +177,11 @@ public class GUI extends JFrame {
 
         addWindowListener(new WindowAdapter() {
 
+            /**
+             * Closes the database connection when the application window is closing.
+             *
+             * @param event the window-closing event
+             */
             @Override
 
             public void windowClosing(WindowEvent event) {
@@ -136,19 +207,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: createGUI
-
-     * Purpose: Builds the application header, product-entry panel, database
-
-     * connection controls, inventory table, action buttons, and status bar.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Builds the application header, product-entry panel, inventory table, database controls, action buttons, and status bar.
      */
-
     private void createGUI() {
 
         JPanel mainPanel = new JPanel(new BorderLayout(12, 12));
@@ -168,92 +228,61 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: createHeader
-
-     * Purpose: Creates the application title and live database record count
-
-     * using a vertical white-to-light-blue gradient banner.
-
-     * Parameters: none.
-
-     * Return: JPanel - the application header.
-
+     * Creates the application title and live inventory record count.
+     *
+     * @return the configured header panel
      */
-
     private JPanel createHeader() {
-
+        // Paint a left-to-right gradient from white to the light blue.
         JPanel header = new JPanel(new BorderLayout(10, 4)) {
-
+            /**
+             * The serialization version identifier for this anonymous Swing component.
+             */
             private static final long serialVersionUID = 1L;
 
+            /**
+             * Paints the header with a left-to-right white-to-light-blue gradient.
+             *
+             * @param graphics the graphics context used to paint the component
+             */
             @Override
-
             protected void paintComponent(Graphics graphics) {
-
                 super.paintComponent(graphics);
-
                 Graphics2D g2 = (Graphics2D) graphics.create();
-
                 g2.setPaint(new GradientPaint(
-
                         0, 0, Color.WHITE,
-
-                        0, getHeight(), new Color(203, 224, 242)));
-
+                        getWidth(), 0, new Color(203, 224, 242)));
                 g2.fillRect(0, 0, getWidth(), getHeight());
-
                 g2.dispose();
-
             }
-
         };
-
         header.setBorder(BorderFactory.createEmptyBorder(10, 12, 12, 12));
-
         header.setOpaque(false);
 
         JLabel title = new JLabel("IMS - Inventory Management System");
-
         title.setFont(new Font("Arial", Font.BOLD, 25));
-
         title.setForeground(new Color(25, 45, 75));
-
         countLabel = new JLabel("Products: 0", SwingConstants.RIGHT);
-
         countLabel.setFont(new Font("Arial", Font.BOLD, 16));
-
         countLabel.setForeground(new Color(25, 45, 75));
 
         header.add(title, BorderLayout.WEST);
-
         header.add(countLabel, BorderLayout.EAST);
-
         return header;
-
     }
 
     /**
-
-     * Method: createDetailsPanel
-
-     * Purpose: Creates the editable product form and its vertically stacked
-
-     * Add, Update, Search, and Clear controls.
-
-     * Parameters: none.
-
-     * Return: JPanel - the product details panel.
-
+     * Creates the editable product form and vertically stacked Add, Update, Search, and Clear controls.
+     *
+     * @return the configured product details panel
      */
-
     private JPanel createDetailsPanel() {
 
         JPanel panel = new JPanel(new GridBagLayout());
 
         panel.setBorder(BorderFactory.createCompoundBorder(
 
-                BorderFactory.createTitledBorder("IMS.Product Details"),
+                BorderFactory.createTitledBorder("Product Details"),
 
                 BorderFactory.createEmptyBorder(8, 8, 8, 8)));
 
@@ -271,9 +300,9 @@ public class GUI extends JFrame {
 
         priceField = new JTextField(18);
 
-        addFormRow(panel, 0, "IMS.Product ID (7 digits)", productIdField);
+        addFormRow(panel, 0, "Product ID (7 digits)", productIdField);
 
-        addFormRow(panel, 1, "IMS.Product Name", productNameField);
+        addFormRow(panel, 1, "Product Name", productNameField);
 
         addFormRow(panel, 2, "Category", categoryField);
 
@@ -340,19 +369,13 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: addFormRow
-
-     * Purpose: Places one descriptive label and text field into the product form.
-
-     * Parameters: panel - destination panel; row - grid row; labelText - field label;
-
-     * field - text field accepting the value.
-
-     * Return: void.
-
+     * Places a descriptive label and text field into the product form.
+     *
+     * @param panel the destination panel
+     * @param row the logical form row index
+     * @param labelText the descriptive label for the text field
+     * @param field the text field accepting the product value
      */
-
     private void addFormRow(JPanel panel, int row, String labelText, JTextField field) {
 
         GridBagConstraints c = new GridBagConstraints();
@@ -384,19 +407,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: createInventoryPanel
-
-     * Purpose: Creates the SQLite database connection controls, selectable
-
-     * inventory table, and bottom actions for removal, value calculation, and exit.
-
-     * Parameters: none.
-
-     * Return: JPanel - the inventory panel.
-
+     * Creates the database connection controls, selectable inventory table, and actions for removal, valuation, and exit.
+     *
+     * @return the configured inventory panel
      */
-
     private JPanel createInventoryPanel() {
 
         JPanel panel = new JPanel(new BorderLayout(8, 10));
@@ -433,14 +447,24 @@ public class GUI extends JFrame {
 
         String[] columns = {
 
-                "IMS.Product ID", "IMS.Product Name", "Category", "Supplier", "Quantity", "Unit Price ($)"
+                "Product ID", "Product Name", "Category", "Supplier", "Quantity", "Unit Price ($)"
 
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
 
+            /**
+             * The serialization version identifier for this anonymous Swing component.
+             */
             private static final long serialVersionUID = 1L;
 
+            /**
+             * Prevents direct editing of inventory table cells.
+             *
+             * @param row the table model row index
+             * @param column the table model column index
+             * @return {@code false} for every cell
+             */
             @Override
 
             public boolean isCellEditable(int row, int column) {
@@ -453,8 +477,19 @@ public class GUI extends JFrame {
 
         productTable = new JTable(tableModel) {
 
+            /**
+             * The serialization version identifier for this anonymous Swing component.
+             */
             private static final long serialVersionUID = 1L;
 
+            /**
+             * Prepares a cell renderer and applies alternating row colors to unselected rows.
+             *
+             * @param renderer the renderer used for the cell
+             * @param row the table view row index
+             * @param column the table view column index
+             * @return the configured rendering component
+             */
             @Override
 
             public Component prepareRenderer(
@@ -515,7 +550,7 @@ public class GUI extends JFrame {
 
         tableScroll.setBorder(BorderFactory.createTitledBorder("Inventory Records"));
 
-        removeButton = new JButton("Remove IMS.Product");
+        removeButton = new JButton("Remove Product");
 
         valueButton = new JButton("Calculate Total Inventory Value");
 
@@ -550,19 +585,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: createStatusBar
-
-     * Purpose: Creates the message area used to report database status,
-
-     * selections, and inventory operation results.
-
-     * Parameters: none.
-
-     * Return: JPanel - the status bar.
-
+     * Creates the message area for database status, selections, and inventory operation results.
+     *
+     * @return the configured status bar panel
      */
-
     private JPanel createStatusBar() {
 
         JPanel panel = new JPanel(new BorderLayout());
@@ -580,17 +606,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: chooseDatabase
-
-     * Purpose: Opens a file chooser and places the user's selected SQLite database path in the connection field.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Opens a file chooser and places the selected database path in the connection field when the selection is approved.
      */
-
     private void chooseDatabase() {
 
         JFileChooser chooser = new JFileChooser();
@@ -610,19 +627,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: connectDatabase
-
-     * Purpose: Uses the path entered or selected by the user to connect to
-
-     * the supplied SQLite database and load its existing inventory records.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Connects to the database file selected or entered by the user and loads its inventory records. Reports connection errors and prompts for removal of invalid records when found.
      */
-
     private void connectDatabase() {
 
         String databasePath = databasePathField.getText().trim();
@@ -694,17 +700,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: setDatabaseControlsEnabled
-
-     * Purpose: Enables database-dependent buttons only after a valid SQLite connection is established.
-
-     * Parameters: enabled - whether database actions should be available.
-
-     * Return: void.
-
+     * Sets database-dependent button availability based on connection status and whether inventory rows exist.
+     *
+     * @param enabled whether database actions may be enabled
      */
-
     private void setDatabaseControlsEnabled(boolean enabled) {
 
         addButton.setEnabled(enabled);
@@ -720,17 +719,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: updateActionAvailability
-
-     * Purpose: Disables record-dependent actions when the displayed inventory is empty.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Updates database-dependent controls using the current connection status and inventory row count.
      */
-
     private void updateActionAvailability() {
 
         setDatabaseControlsEnabled(databaseManager.isConnected());
@@ -738,19 +728,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: showEmptyTableMessage
-
-     * Purpose: Explains whether the user needs to connect to a database or add
-
-     * products to a connected database that has no valid inventory records.
-
-     * Parameters: connected - whether a database is currently connected.
-
-     * Return: void.
-
+     * Displays instructions for connecting to a database or adding products when the inventory is empty.
+     *
+     * @param connected whether a database is currently connected
      */
-
     private void showEmptyTableMessage(boolean connected) {
 
         String message = connected
@@ -768,17 +749,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: rejectMultipleSelection
-
-     * Purpose: Prevents non-removal operations when multiple table rows are selected.
-
-     * Parameters: none.
-
-     * Return: boolean - true if the operation must be cancelled.
-
+     * Displays an error when more than one inventory row is selected.
+     *
+     * @return {@code true} if the operation must be cancelled; otherwise {@code false}
      */
-
     private boolean rejectMultipleSelection() {
 
         if (productTable.getSelectedRowCount() > 1) {
@@ -796,19 +770,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: addProduct
-
-     * Purpose: Validates the form, prevents duplicate IDs and names, and inserts
-
-     * a new product record directly into the connected SQLite database.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Validates product form input, checks for duplicate identifiers and names, and inserts the product into the connected database. Reports errors and refreshes the table after a successful insertion.
      */
-
     private void addProduct() {
 
         if (rejectMultipleSelection()) {
@@ -932,19 +895,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: modifyProduct
-
-     * Purpose: Validates the edited form values and updates the selected product
-
-     * directly in SQLite without replacing the database with Java-only data.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Validates edited form values and updates an existing product in the connected database. Refreshes the table after a successful update.
      */
-
     private void modifyProduct() {
 
         if (rejectMultipleSelection()) {
@@ -1052,19 +1004,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: removeProduct
-
-     * Purpose: Deletes the selected product from SQLite after the user confirms
-
-     * the removal, or requests a product ID when no table row is selected.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Removes selected products after confirmation, or requests a product identifier if no rows are selected. Refreshes the inventory after deletion.
      */
-
     private void removeProduct() {
 
         if (!requireDatabaseConnection()) {
@@ -1158,19 +1099,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: searchProduct
-
-     * Purpose: Searches SQLite by product ID, selects the matching table row,
-
-     * and loads the database record into the form.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Searches the connected database by product identifier, selects the matching table row, and reports the search result.
      */
-
     private void searchProduct() {
 
         if (rejectMultipleSelection()) {
@@ -1224,19 +1154,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: viewInventoryValue
-
-     * Purpose: Calculates the total inventory value from the current SQLite
-
-     * records and displays the result in the IMS.GUI.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Calculates the total inventory value from valid database records and displays the result in a dialog and the status bar.
      */
-
     private void viewInventoryValue() {
 
         if (rejectMultipleSelection()) {
@@ -1272,19 +1191,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: refreshTable
-
-     * Purpose: Reloads the table from SQLite and updates the record count so
-
-     * the IMS.GUI reflects the current contents of the connected database.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Reloads valid products from the connected database, updates valid and rejected record counts, and refreshes action availability.
      */
-
     private void refreshTable() {
 
         if (tableModel == null || !databaseManager.isConnected()) {
@@ -1334,19 +1242,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: showRejectedRecords
-
-     * Purpose: Displays the rejected database records separately from the valid
-
-     * inventory table without deleting or modifying their source rows.
-
-     * Parameters: rejected - descriptions of invalid records.
-
-     * Return: void.
-
+     * Displays invalid database record descriptions separately from valid inventory without changing the database.
+     *
+     * @param rejected the descriptions of invalid database records
      */
-
     private void showRejectedRecords(List<String> rejected) {
 
         javax.swing.JTextArea report = new javax.swing.JTextArea(12, 65);
@@ -1382,19 +1281,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: promptToRemoveRejectedRecords
-
-     * Purpose: Shows a validation report and asks whether to permanently remove
-
-     * invalid rows from the connected SQLite database. Choosing No retains them.
-
-     * Parameters: rejected - invalid record descriptions from the latest scan.
-
-     * Return: void.
-
+     * Displays a validation report and asks whether to permanently remove invalid database records. Retains the records if removal is not approved.
+     *
+     * @param rejected the invalid record descriptions from the latest scan
      */
-
     private void promptToRemoveRejectedRecords(List<String> rejected) {
 
         javax.swing.JTextArea report = new javax.swing.JTextArea(12, 65);
@@ -1480,19 +1370,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: loadSelectedProductIntoForm
-
-     * Purpose: Retrieves the selected product from SQLite and copies its values
-
-     * into the editable product fields.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Retrieves the single selected product from the connected database and copies its values into the editable form.
      */
-
     private void loadSelectedProductIntoForm() {
 
         int selectedRow = productTable.getSelectedRow();
@@ -1544,17 +1423,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: selectProduct
-
-     * Purpose: Selects the table row matching a product ID and scrolls it into view.
-
-     * Parameters: productId - the product identifier to select.
-
-     * Return: void.
-
+     * Selects the table row matching the supplied product identifier and scrolls it into view.
+     *
+     * @param productId the identifier of the product to select
      */
-
     private void selectProduct(String productId) {
 
         for (int modelRow = 0; modelRow < tableModel.getRowCount(); modelRow++) {
@@ -1576,17 +1448,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: clearForm
-
-     * Purpose: Clears the product-entry fields and removes the current table selection.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Clears the product-entry fields and current table selection unless multiple rows are selected.
      */
-
     private void clearForm() {
 
         if (rejectMultipleSelection()) {
@@ -1616,17 +1479,11 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: parseQuantity
-
-     * Purpose: Converts quantity text into a non-negative whole number.
-
-     * Parameters: text - quantity entered in the form.
-
-     * Return: Integer - valid quantity, or null when invalid.
-
+     * Parses and validates quantity text as a nonnegative whole number, displaying an error for invalid input.
+     *
+     * @param text the quantity entered in the form
+     * @return the validated quantity, or {@code null} if the input is invalid
      */
-
     private Integer parseQuantity(String text) {
 
         if (text == null || text.trim().isEmpty()) {
@@ -1662,17 +1519,11 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: parsePrice
-
-     * Purpose: Converts price text into a non-negative BigDecimal amount.
-
-     * Parameters: text - unit price entered in the form.
-
-     * Return: BigDecimal - valid price, or null when invalid.
-
+     * Parses and validates unit price text as a nonnegative decimal amount, displaying an error for invalid input.
+     *
+     * @param text the unit price entered in the form
+     * @return the validated price, or {@code null} if the input is invalid
      */
-
     private BigDecimal parsePrice(String text) {
 
         if (text == null || text.trim().isEmpty()) {
@@ -1708,17 +1559,11 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: requestProductId
-
-     * Purpose: Requests a valid seven-digit product ID when one is not entered in the form.
-
-     * Parameters: message - prompt displayed to the user.
-
-     * Return: String - valid ID, or null if the user cancels.
-
+     * Prompts repeatedly for a valid seven-digit product identifier until one is supplied or the user cancels.
+     *
+     * @param message the prompt displayed to the user
+     * @return the validated identifier, or {@code null} if the user cancels
      */
-
     private String requestProductId(String message) {
 
         while (true) {
@@ -1748,17 +1593,11 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: productToString
-
-     * Purpose: Formats a IMS.Product object for the removal-confirmation dialog.
-
-     * Parameters: product - the product being displayed.
-
-     * Return: String - the formatted product details.
-
+     * Formats a product into a multiline description containing its inventory fields and formatted unit price.
+     *
+     * @param product the product whose information is formatted
+     * @return the formatted product details
      */
-
     private String productToString(Product product) {
 
         return "IMS.Product Name: " + product.getProductName()
@@ -1778,17 +1617,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: requireDatabaseConnection
-
-     * Purpose: Ensures that an inventory operation cannot run until the user has connected to a valid SQLite database.
-
-     * Parameters: none.
-
-     * Return: boolean - true when connected; otherwise false.
-
+     * Checks whether a database is connected and displays an error if it is not.
+     *
+     * @return {@code true} if connected; otherwise {@code false}
      */
-
     private boolean requireDatabaseConnection() {
 
         if (!databaseManager.isConnected()) {
@@ -1804,17 +1636,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: showError
-
-     * Purpose: Displays an error message in the IMS.GUI and updates the status bar.
-
-     * Parameters: message - the explanation shown to the user.
-
-     * Return: void.
-
+     * Displays an error dialog and updates the status bar with the same message.
+     *
+     * @param message the error explanation displayed to the user
      */
-
     private void showError(String message) {
 
         setStatus(message);
@@ -1826,17 +1651,10 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: setStatus
-
-     * Purpose: Updates the IMS.GUI status bar with the latest operation result or instruction.
-
-     * Parameters: message - text displayed in the status bar.
-
-     * Return: void.
-
+     * Updates the status label if it has been initialized.
+     *
+     * @param message the operation result or instruction to display
      */
-
     private void setStatus(String message) {
 
         if (statusLabel != null) {
@@ -1848,17 +1666,8 @@ public class GUI extends JFrame {
     }
 
     /**
-
-     * Method: exitProgram
-
-     * Purpose: Requests confirmation before closing the application and its database connection.
-
-     * Parameters: none.
-
-     * Return: void.
-
+     * Requests confirmation before closing the database connection and disposing of the application window.
      */
-
     private void exitProgram() {
 
         int result = JOptionPane.showConfirmDialog(this,

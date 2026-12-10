@@ -1,20 +1,33 @@
 package IMS;
-/**
- * @author Kelly Wilburn
- * CEN 3024 - Software Development 1
- * @since November 16, 2026
- * Tests the {@link ProductValidator} rules used to validate inventory data.
- * Uses JUnit 5 to check identifiers, required text, categories, suppliers,
- * quantities, and prices, including normalization and rejected values.
- * This suite verifies the validation behavior relied upon by product entry
- * and updates in the Inventory Management System.
- */
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Tests the validation rules for inventory product information.
+ *
+ * <p>Uses JUnit 5 to check {@link ProductValidator} identifier, text, category,
+ * supplier, quantity, and price rules, including normalization and rejection
+ * of invalid input.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: ProductValidatorTest</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see ProductValidator
+ */
 class ProductValidatorTest {
+    /**
+     * The product validator exercised by the unit tests.
+     */
     private final ProductValidator validator = new ProductValidator();
+
+    /**
+     * Constructs a test instance for checking inventory validation rules.
+     */
+    ProductValidatorTest() {
+    }
 
     // =========================================================
     // Test 1: IMS.Product ID Validation
@@ -49,17 +62,17 @@ class ProductValidatorTest {
     @Test
     void testTextValidation() {
 
-        assertAll("IMS.Product name validation",
+        assertAll("Product name validation",
 
                 () -> assertFalse(validator.isValidText("  ")),
                 () -> assertFalse(validator.isValidText(null)),
                 () -> assertTrue(validator.isValidText("Laptop")),
 
-                () -> assertEquals("Laptop", validator.validateText(" Laptop ", "IMS.Product name")),
+                () -> assertEquals("Laptop", validator.validateText(" Laptop ", "Product name")),
 
                 () -> assertThrows(IllegalArgumentException.class,
 
-                        () -> validator.validateText("", "IMS.Product name")));
+                        () -> validator.validateText("", "Product name")));
 
     }
 

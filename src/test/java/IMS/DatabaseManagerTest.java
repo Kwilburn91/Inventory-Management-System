@@ -1,15 +1,4 @@
 package IMS;
-/**
- * @author Kelly Wilburn
- * CEN 3024 - Software Development 1
- * @since November 16, 2026
- * Tests the {@link DatabaseManager} persistence layer of the Inventory
- * Management System using JUnit 5 and an isolated SQLite database.
- * Exercises database connections, product CRUD operations, duplicate
- * detection, invalid-record cleanup, and total inventory valuation.
- * {@link Product} instances provide valid test data, while a temporary
- * database keeps these tests separate from the user's inventory.
- */
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,12 +12,46 @@ import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
-
+/**
+ * Tests database management and persistence for the Inventory Management System.
+ *
+ * <p>Uses JUnit 5 and an isolated SQLite database to exercise
+ * {@link DatabaseManager} connections, product creation, retrieval, updates,
+ * deletions, duplicate detection, rejected-record cleanup, and inventory
+ * valuation. Uses {@link Product} for test data and a JUnit temporary
+ * directory to isolate database files from the user's inventory.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: DatabaseManagerTest</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see DatabaseManager
+ * @see Product
+ * @see java.nio.file.Path
+ * @see java.sql.Connection
+ */
 class DatabaseManagerTest {
+    /**
+     * The temporary directory used to store database files during unit testing.
+     */
     @TempDir
     Path tempDir;
+    /**
+     * The DatabaseManager instance used to test database connections,
+     * inventory operations, and database management functionality.
+     */
     private DatabaseManager manager;
+    /**
+     * Stores the file path of the temporary database used during unit testing.
+     */
     private Path databasePath;
+
+    /**
+     * Constructs a database test instance. The temporary database and connection are prepared by {@link #setUp()}.
+     */
+    DatabaseManagerTest() {
+    }
 
     /**
      * Creates a separate SQLite database and its products table before each

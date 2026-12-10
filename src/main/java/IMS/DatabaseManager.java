@@ -1,11 +1,4 @@
-package IMS; /**
- @authorKelly Wilburn
-  * Course: CEN 3024 - Software Development 1
-  * @since November 16, 2026
- * Class: IMS.DatabaseManager
- * Manages the user-selected SQLite inventory database using JDBC. Reads and validates rows as IMS.Product objects, tracks rejected records, performs database updates, and calculates inventory totals. Implements AutoCloseable to release its JDBC connection.
- */
-
+package IMS;
 import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -17,16 +10,53 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Manages database connections, inventory records, and database operations.
+ *
+ * <p>Uses JDBC and a SQLite JDBC driver to connect to a user-selected database.
+ * Reads rows as validated {@link Product} objects, tracks rejected rows,
+ * performs inventory updates, and calculates inventory value using
+ * {@link java.math.BigDecimal}. Implements {@link AutoCloseable} to support
+ * release of the JDBC connection.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: DatabaseManager</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see java.sql.Connection
+ * @see java.sql.DriverManager
+ * @see java.sql.PreparedStatement
+ * @see java.sql.ResultSet
+ * @see Product
+ * @see AutoCloseable
+ */
 public class DatabaseManager implements AutoCloseable {
 
+    /**
+     * The active JDBC connection, or {@code null} when no connection is held.
+     */
     private Connection connection;
 
+    /**
+     * The descriptions of invalid database rows identified by the most recent inventory scan.
+     */
     private final List<String> rejectedRecords = new ArrayList<>();
 
+    /**
+     * The SQLite row identifiers of invalid records identified during the most recent scan.
+     */
     private final List<Long> rejectedRowIds = new ArrayList<>();
 
     /**
+     * Constructs a database manager with no active connection and empty rejected-record tracking lists.
+     */
+    public DatabaseManager() {
+    }
+
+    /**
      * Opens the selected SQLite database and verifies the inventory table and required columns.
+     *
      * @param databasePath path to the existing SQLite database file
      * @throws SQLException if the database operation fails
      */
@@ -63,11 +93,10 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-     * Method: verifyDatabaseSchema
-     * Purpose: Confirms that the selected database contains the products table
-     * with the six columns required by the Inventory Management System.
-     * Parameters: candidate - the database connection being checked.
-     * Return: void.
+     * Verifies that the database contains the products table and the six required inventory columns.
+     *
+     * @param candidate the database connection to check
+     * @throws SQLException if the required schema cannot be queried
      */
     private void verifyDatabaseSchema(Connection candidate) throws SQLException {
 
@@ -260,7 +289,7 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-     * Looks up a product by its name.
+     * Looks up a product by its name using a case-insensitive comparison.
      * @param productName name of the inventory product
      * @return matching product, or null if no match exists
      * @throws SQLException if the database operation fails
@@ -343,14 +372,16 @@ public class DatabaseManager implements AutoCloseable {
 
     /**
      * Updates the stored fields of the product identified by its ID.
+     *
      * @param productId seven-digit product identifier
      * @param productName name of the inventory product
-     * @param category product category, containing at least one letter
-     * @param supplier supplier name, containing at least one letter
-     * @param unitQuantity nonnegative number of units in stock
-     * @param unitPrice nonnegative price per unit
-     * @return true if a matching product was updated; otherwise false
-     * @throws SQLException if the database operation fails
+     * @param category product category
+     * @param supplier supplier name
+     * @param unitQuantity number of units in stock
+     * @param unitPrice price per unit
+     * @return {@code true} if exactly one matching row was updated; otherwise {@code false}
+     * @throws SQLException if a duplicate name is detected or the database operation fails
+     * @throws ArithmeticException if the price cannot be represented at scale two without rounding
      */
     public boolean updateProduct(String productId, String productName,
 
@@ -475,7 +506,7 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-     * Counts the inventory products in the connected database.
+     * Counts all product rows in the connected database, including rows that may fail validation.
      * @return number of inventory products
      * @throws SQLException if the database operation fails
      */
@@ -496,7 +527,7 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-     * Calculates the sum of quantity multiplied by unit price for inventory records.
+     * Calculates the sum of quantity multiplied by unit price for valid inventory records, excluding invalid rows.
      * @return total monetary value of inventory
      * @throws SQLException if the database operation fails
      */
@@ -539,17 +570,12 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-
-     * Method: readProduct
-
-     * Purpose: Converts the current SQLite result row into a validated IMS.Product object.
-
-     * Parameters: results - the active query result row.
-
-     * Return: IMS.Product - the product represented by the result row.
-
+     * Converts the current JDBC result row into a validated product.
+     *
+     * @param results the result set positioned on the current database row
+     * @return the validated product represented by the current row
+     * @throws SQLException if a column cannot be read or the row contains invalid or missing data
      */
-
     private Product readProduct(ResultSet results) throws SQLException {
 
         try {
@@ -581,10 +607,9 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-     * Method: ensureConnected
-     * Purpose: Prevents database operations from running when no SQLite connection is open.
-     * Parameters: none.
-     * Return: void.
+     * Prevents database operations from running without an open connection.
+     *
+     * @throws SQLException if no active database connection is available
      */
     private void ensureConnected() throws SQLException {
         if (!isConnected()) {
@@ -593,17 +618,12 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     /**
-     * Method: close
-     * Purpose: Closes the current SQLite connection when the user exits or selects another database.
-     * Parameters: none.
-     * Return: void.
+     * Closes the active JDBC database connection and clears the stored connection reference.
+     *
+     * @throws SQLException if checking or closing the JDBC connection fails
+     * @see AutoCloseable#close()
      */
     @Override
-
-    /**
-     * Closes the active JDBC database connection.
-     * @throws SQLException if the database operation fails
-     */
     public void close() throws SQLException {
         if (connection != null && !connection.isClosed()) {
             connection.close();

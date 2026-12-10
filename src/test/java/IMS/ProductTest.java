@@ -1,18 +1,30 @@
 package IMS;
-/**
- * @author Kelly Wilburn
- * CEN 3024 - Software Development 1
- * @since November 16, 2026
- * Tests the {@link Product} model used by the Inventory Management System.
- * Uses JUnit 5 to verify constructor initialization, field updates, and
- * validation of product identifiers, names, quantities, and prices.
- * These tests exercise the rules enforced by the Product model and its
- * validation dependencies without connecting to a database.
- */
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Tests the product model and its field validation behavior.
+ *
+ * <p>Uses JUnit 5 to verify {@link Product} constructor initialization,
+ * field updates, and rejected inputs. Exercises the rules enforced by
+ * {@link ProductValidator} without connecting to a database.</p>
+ *
+ * <p>Course: CEN 3024 - Software Development 1<br>
+ * Class: ProductTest</p>
+ *
+ * @author Kelly Wilburn
+ * @since November 16, 2026
+ * @see Product
+ * @see ProductValidator
+ */
 class ProductTest {
+
+    /**
+     * Constructs a test instance for checking product creation and updates.
+     */
+    ProductTest() {
+    }
     // =========================================================
     // Test 1: Create Data
     // =========================================================
